@@ -10,6 +10,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark;--ink:#17142f;--sun:#ffdb77;--light:#fff4d3}
 html,body{min-height:100%;margin:0}
+body:has(#app[data-state="play"]){touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none}
 body{display:grid;place-items:center;min-height:100svh;background:radial-gradient(ellipse at 50% 37%,#24234a 0,#12132d 57%,#090c1b 90%);font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;color:var(--light);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;font-weight:800;border:0;cursor:pointer;color:inherit;background:none;padding:0;touch-action:manipulation}
 button:focus-visible{outline:3px solid #78f9f2;outline-offset:4px}
@@ -40,7 +41,8 @@ kbd{display:inline-flex;min-width:1.92em;height:1.82em;align-items:center;justif
 kbd+kbd{margin-left:-.37em}kbd svg{width:.86em;height:.86em}
 .sep{height:1em;width:1px;background:#464563}
 .mobile{display:none}
-#boost{position:absolute;right:2.5%;bottom:1.45%;width:16.667%;height:11.11%;touch-action:none}
+/* Keep the button in the first 64 of 480 pixels, clear of the low-flying scooter. */
+#boost{position:absolute;left:1.667%;bottom:1.48%;width:11.667%;height:11.852%;touch-action:none}
 #overlay{position:absolute;inset:0;background:#0a0b23a6;display:grid;place-items:center}
 .panel{position:relative;text-align:center;width:47%;border-radius:1.35cqw;color:#ece9ff;background:linear-gradient(180deg,#2b2a56,#181933);box-shadow:inset 0 0 0 .22cqw #656092,0 0 0 .45cqw #14132c,0 .8cqw 0 .3cqw #111229a8,0 2cqw 6cqw #07071ac2;padding:3.05cqw 3.3cqw 3.75cqw;animation:show .2s ease-out}
 @keyframes show{from{translate:0 2.5cqw;opacity:.5}}
@@ -77,7 +79,12 @@ h2{font-size:3.4cqw;line-height:1.35;color:#fff4cd;margin:.5cqw 0 1.4cqw;letter-
 #howToFly{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:4%;color:#ffe9bd;background:#11132bdb;border-radius:.9cqw;padding:.72cqw 1.6cqw;font-size:1.65cqw;font-weight:bold;white-space:nowrap;letter-spacing:.04em;pointer-events:none}
 #app:is(:fullscreen,.maxed)[data-state="home"] #howToFly{display:block}
 @media(orientation:landscape) and (max-height:570px){#app[data-state="home"] #howToFly{display:block}}
-@media(pointer:coarse),(max-width:700px){.desktop{display:none}.mobile{display:flex}.keys{gap:1em}.footer{margin-top:15px}.icon{width:5.8cqw;height:5.8cqw;font-size:3.45cqw}#boost{height:12%;width:18%;bottom:1%}}
+@media(pointer:coarse),(max-width:700px){
+ .desktop{display:none}.mobile{display:block}.keys{gap:1em}.footer{margin-top:15px}
+ .icon{width:5.8cqw;height:5.8cqw;font-size:3.45cqw}
+ #boost::before{content:"";position:absolute;inset:-6px 0 -6px -6px}
+ #howToFly{font-size:max(12px,1.85cqw)}
+}
 @media(orientation:landscape) and (max-height:570px){#app{margin:0;width:min(100vw,177.77778svh)}#frame{border-radius:0}.footer{display:none}}
 @media(max-height:570px){#app[data-state="home"] #guideShort{display:grid}}
 #app:is(:fullscreen,.maxed)[data-state="home"] #guideShort{display:grid}
@@ -109,8 +116,8 @@ h2{font-size:3.4cqw;line-height:1.35;color:#fff4cd;margin:.5cqw 0 1.4cqw;letter-
 <canvas id="space" aria-hidden="true"></canvas>
 <main id="app" aria-label="月港速递重力版">
  <div id="frame">
-  <canvas width="480" height="270" id="game" aria-label="月港速递重力版，按住空格上升，松开下坠。按 Shift 冲刺。"></canvas>
-  <div id="howToFly"><span class="desktop">按住空格上升　松开下坠　Shift 冲刺</span><span class="mobile">按住画面上升　松开下坠　点右下角冲刺</span></div>
+  <canvas width="480" height="270" id="game" aria-label="月港速递重力版，轻点屏幕跳跃，按住屏幕或空格上升，松开下坠。点冲刺或按 Shift 冲刺。"></canvas>
+  <div id="howToFly"><span class="desktop">按住空格上升　松开下坠　Shift 冲刺</span><span class="mobile">轻点跳跃　按住上升　松开下坠　左下角冲刺</span></div>
   <div id="home">
    <div id="mission"><strong>60</strong> 秒飞抵灯塔，沿途共 <strong>35</strong> 颗星</div>
    <button class="gold" id="start">开始派送</button>
@@ -125,17 +132,19 @@ h2{font-size:3.4cqw;line-height:1.35;color:#fff4cd;margin:.5cqw 0 1.4cqw;letter-
   <div id="overlay" hidden>
    <section id="guide" class="panel" hidden role="dialog" aria-labelledby="guideHead">
     <div class="eyebrow">FLIGHT MANUAL</div><h2 id="guideHead">飞行手册</h2>
-    <p class="explain">按住<strong>空格</strong>或画面上升，松开下坠。轻点微调高度。</p>
+    <p class="explain desktop">按住<strong>空格</strong>或画面上升，松开下坠。轻点微调高度。</p>
+    <p class="explain mobile"><strong>轻点屏幕跳跃</strong>，按住持续上升，松开下坠。</p>
     <div class="manual">
      <div><canvas id="starPic" width="24" height="20"></canvas><span>全程 35 颗星。<strong>10 颗一星，20 颗二星，30 颗三星。</strong></span></div>
      <div><canvas id="botPic" width="24" height="20"></canvas><span>飞满 60 秒才结算。少于 10 颗或血量归零即失败。</span></div>
-     <div><canvas id="dashPic" width="24" height="20"></canvas><span>按 <strong>Shift</strong> 冲刺，撞开敌机、吸星。红心可以回血。</span></div>
+     <div><canvas id="dashPic" width="24" height="20"></canvas><span class="desktop">按 <strong>Shift</strong> 冲刺，撞开敌机、吸星。红心可以回血。</span><span class="mobile">点左侧<strong>冲刺</strong>撞开敌机、吸星。红心可以回血。</span></div>
     </div>
     <div class="options"><button class="gold" id="ok">知道了</button></div>
    </section>
    <section id="break" class="panel" hidden role="dialog" aria-labelledby="pauseHead">
     <div class="eyebrow">PAUSED</div><h2 id="pauseHead">中途休息</h2>
-    <p class="explain">按住空格上升，松开下坠。冲刺时也能控制高度。</p>
+    <p class="explain desktop">按住空格上升，松开下坠。冲刺时也能控制高度。</p>
+    <p class="explain mobile">轻点跳跃，按住上升。左手冲刺时右手也能控制高度。</p>
     <div class="options"><button class="gold" id="resume">继续飞行</button><button class="muted" id="quit">回到首页</button></div>
    </section>
    <section id="result" class="panel" hidden role="dialog" aria-labelledby="endHead">
@@ -155,12 +164,12 @@ h2{font-size:3.4cqw;line-height:1.35;color:#fff4cd;margin:.5cqw 0 1.4cqw;letter-
    <span class="hint"><kbd>P</kbd>暂停</span>
    <span class="sep"></span><span>也可按住鼠标左键上升</span>
   </div>
-  <div class="keys mobile">按住画面上升，松开下坠</div>
+  <div class="keys mobile">轻点跳跃，按住上升，松开下坠</div>
   <button class="textlink" id="help">玩法说明</button>
  </div>
  <div id="pad">
-   <button id="rise">按住上升</button>
    <button id="nitro"><span>冲刺</span></button>
+   <button id="rise">按住上升</button>
  </div>
  <div id="turn">横过手机，海港看得更清楚</div>
 </main>
@@ -1287,7 +1296,7 @@ const caps=(()=>{
    start:[116,33,'gold','开始派送','play'],again:[106,32,'gold','再飞一趟','play'],
    resume:[106,32,'gold','继续飞行','play'],ok:[106,32,'gold','知道了'],
    quit:[78,32,'night','回到首页'],back:[78,32,'night','回到首页'],
-   boost:[80,30,'sea','冲刺','thrust'],nitro:[80,34,'sea','冲刺','thrust'],
+   boost:[56,32,'sea','冲刺','thrust'],nitro:[80,34,'sea','冲刺','thrust'],
    rise:[96,34,'night','按住上升','up'],help:[92,28,'tool','玩法说明','book'],
    pause:[23,23,'tool','','pausemark'],guideShort:[23,23,'tool','','book'],
    sound:[23,23,'tool','','audio'],full:[23,23,'tool','','expand']
@@ -1333,7 +1342,8 @@ const caps=(()=>{
    }
  }
  function draw(g,id,override,mode='ready',label='',charge=0){
-   const [w,h,base,txt,pic]=specs[id],image=override||pic;
+   const [w,h,base,txt,pic]=specs[id],compact=id==='boost';
+   const image=compact&&mode==='rush'?null:override||pic;
    const tiny=w===23,charging=mode==='cool';
    const kind=charging?'wait':mode==='rush'?'hot':base;
    const [line,top,face,low,bevel,side,fg,shadow]=theme[kind];
@@ -1354,7 +1364,7 @@ const caps=(()=>{
    const text=label||txt;
    const n=charging||!text?0:uiGlyphs[text[0]].length;
    const tw=charging?32:text.length*(n+2)-2;
-   const gap=image&&text?19:0;
+   const gap=image&&text?(compact?15:19):0;
    const left=round((w-tw-gap)*.5),cy=mid-(charging?1:0);
    if(image){
      const cx=tiny?11:left+6;
@@ -1377,8 +1387,9 @@ const caps=(()=>{
        pixels(g,value[2],x+16,cy-6+d,color,2);
        pixels(g,'S',x+28,cy+1+d,color);
      }
-     rect(g,'#1b1b39',9,h-lift-6,61,4);
-     for(let j=0;j<10;j++)rect(g,j<charge?'#73edd4':'#45466c',10+6*j,h-lift-5,5,2);
+     const stride=Math.floor((w-16)/10),start=(w-10*stride)/2;
+     rect(g,'#1b1b39',start-1,h-lift-6,10*stride+1,4);
+     for(let j=0;j<10;j++)rect(g,j<charge?'#73edd4':'#45466c',start+stride*j,h-lift-5,stride-1,2);
    }else if(text)chinese(g,text,left+gap,cy-Math.floor(n/2),fg,shadow);
  }
  return {draw,specs};
@@ -1712,15 +1723,16 @@ async function fullscreen(){
 }
 document.addEventListener('fullscreenchange',fullState);
 let scene='home',prior='home',s=null,homeTime=0,endTime=0;
-let acc=0,stamp=0,dash=false,pressPending=false;
+let acc=0,stamp=0,dash=false,liftTicks=0;
 const liftingInputs=new Set();
-function liftOn(input){
+function liftOn(input,touch=false){
  if(scene!=='play'||liftingInputs.has(input))return;
- if(!liftingInputs.size)pressPending=true;
+ // At 120 Hz even a very quick tap gets a visible 100 ms hop.
+ if(!liftingInputs.size)liftTicks=touch?12:1;
  liftingInputs.add(input);
 }
 function clearInput(){
- liftingInputs.clear();pressPending=false;dash=false;acc=0;
+ liftingInputs.clear();liftTicks=0;dash=false;acc=0;
 }
 function change(to){
  clearInput();scene=to;
@@ -1781,9 +1793,9 @@ function runFrame(dt){
  if(scene==='play'){
    acc+=dt;
    while(acc>=1/120&&s.status==='run'){
-     // Preserve a complete tap even if both DOM events arrived between frames.
-     step(s,1/120,pressPending||liftingInputs.size>0,dash);
-     pressPending=false;dash=false;
+     step(s,1/120,liftTicks>0||liftingInputs.size>0,dash);
+     if(liftTicks>0)liftTicks--;
+     dash=false;
      for(const e of s.events){effects(e);fx(e.type)}
      acc-=1/120;
    }
@@ -1805,15 +1817,30 @@ wire('start',start);wire('pause',pause);wire('resume',resume);wire('again',start
 wire('quit',home);wire('back',home);wire('full',fullscreen);wire('sound',toggleAudio);
 wire('ok',closeGuide);wire('help',showGuide);
 wire('guideShort',showGuide);
-for(const button of [$('rise'),canvas]){
- button.addEventListener('pointerdown',e=>{
-   if(scene!=='play'||e.button!==0)return;
-   e.preventDefault();button.setPointerCapture(e.pointerId);liftOn(e.pointerId);
- });
- for(const evt of ['pointerup','pointercancel','lostpointercapture'])
-   button.addEventListener(evt,e=>liftingInputs.delete(e.pointerId));
- button.addEventListener('contextmenu',e=>e.preventDefault());
+function beginLift(e){
+ if(e.button!==0)return;
+ const touch=e.pointerType==='touch';
+ if(touch&&scene==='home'&&e.currentTarget===canvas)start();
+ if(scene!=='play')return;
+ e.preventDefault();
+ const surface=e.currentTarget===document?e.target:e.currentTarget;
+ surface.setPointerCapture(e.pointerId);
+ liftOn(e.pointerId,touch);
 }
+function endLift(e){
+ // A normal release is followed by lostpointercapture. Keep the queued hop.
+ if(liftingInputs.delete(e.pointerId)&&!liftingInputs.size&&e.type!=='pointerup')liftTicks=0;
+}
+for(const surface of [$('rise'),canvas,document]){
+ for(const evt of ['pointerup','pointercancel','lostpointercapture'])surface.addEventListener(evt,endLift);
+ if(surface===document)continue;
+ surface.addEventListener('pointerdown',beginLift);
+ surface.addEventListener('contextmenu',e=>e.preventDefault());
+}
+// Include the open space around the playfield without stealing taps on controls.
+document.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'&&scene==='play'&&!e.target.closest('button,#game,#overlay'))beginLift(e);
+});
 for(const button of [$('nitro'),$('boost')]){
  button.addEventListener('pointerdown',e=>{e.preventDefault();if(scene==='play'&&e.button===0)dash=true});
  button.addEventListener('click',e=>{if(e.detail===0&&scene==='play')dash=true;e.currentTarget.blur()});
